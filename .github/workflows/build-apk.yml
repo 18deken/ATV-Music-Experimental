@@ -12,38 +12,68 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build ATV Music 1.8.0
     runs-on: ubuntu-latest
 
     steps:
+      # Descargar el repositorio
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Configurar Java
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project ZIP
+      # Extraer el proyecto 1.8.0
+      - name: Extract ATV Music 1.8.0
         run: |
-          unzip -o ATV-Music-1.7.0-Cloud-Build.zip -d source
+          echo "Checking project ZIP..."
+          test -f ATV-Music-1.8.0-YtDlp-Integrated.zip
 
-      - name: Fix Innertube
+          mkdir -p source
+
+          unzip -o ATV-Music-1.8.0-YtDlp-Integrated.zip -d source
+
+          echo "Checking project structure..."
+          test -f source/ATVMusic/gradlew
+          test -f source/ATVMusic/app/build.gradle.kts
+
+      # Verificar versión
+      - name: Verify project version
         working-directory: source/ATVMusic
         run: |
-          sed -i '0,/^        try {/s//        return try {/' app/src/main/java/mx/atv/music/data/Innertube.kt
+          echo "Checking application version..."
+          grep -R '1.8.0' app/build.gradle.kts
 
+      # Compilar APK
       - name: Build APK
         working-directory: source/ATVMusic
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Upload APK
+          ./gradlew \
+            --no-daemon \
+            --stacktrace \
+            :app:assembleDebug
+
+      # Verificar que exista el APK
+      - name: Verify APK
+        run: |
+          echo "Generated APK files:"
+          find source/ATVMusic/app/build/outputs/apk/debug \
+            -type f -name "*.apk" -print
+
+          test -n "$(find source/ATVMusic/app/build/outputs/apk/debug \
+            -type f -name "*.apk" -print -quit)"
+
+      # Publicar APK
+      - name: Upload ATV Music 1.8.0 APK
         uses: actions/upload-artifact@v4
         with:
-          name: ATV-Music-Experimental-debug
+          name: ATV-Music-1.8.0-debug
           path: source/ATVMusic/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
