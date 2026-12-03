@@ -1,43 +1,6 @@
-
-name: Build ATV Music APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Extract project ZIP
-        run: |
-          unzip ATV-Music-1.7.0-Cloud-Build.zip -d source
-
-      - name: Build APK
-        working-directory: source/ATVMusic
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ATV-Music-Experimental-debug
-          path: source/ATVMusic/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          
+- name: Build APK
+  working-directory: source/ATVMusic
+  run: |
+    sed -i '0,/^        try {/s//        return try {/' app/src/main/java/mx/atv/music/data/Innertube.kt
+    chmod +x gradlew
+    ./gradlew --no-daemon :app:assembleDebug
